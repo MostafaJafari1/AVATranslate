@@ -6,6 +6,8 @@
     <RootNamespace>AVATranslate</RootNamespace>
     <AssemblyName>AVATranslate</AssemblyName>
     <ApplicationTitle>مترجم آوا</ApplicationTitle>
+    <ApplicationDisplayVersion>1.0.1</ApplicationDisplayVersion>
+    <ApplicationVersion>2</ApplicationVersion>
     <ApplicationId>com.mostafajafari.avatranslate</ApplicationId>
     <UseMaui>true</UseMaui>
     <SingleProject>true</SingleProject>

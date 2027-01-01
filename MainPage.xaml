@@ -1,6 +1,6 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
- x:Class="AVATranslate.MainPage" Shell.NavBarIsVisible="False"
+ x:Class="AVATranslate.MainPage"
  FlowDirection="RightToLeft" BackgroundColor="{AppThemeBinding Light=#F0F5F8, Dark=#0B1624}">
  <ContentPage.Resources>
   <Style x:Key="Chip" TargetType="Button">

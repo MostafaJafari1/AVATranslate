@@ -1,16 +1,18 @@
-﻿using Microsoft.Extensions.DependencyInjection;
-
 namespace AVATranslate;
 
 public partial class App : Application
 {
-	public App()
-	{
-		InitializeComponent();
-	}
+    internal const string ThemeKey = "ava.dark.v1";
 
-	protected override Window CreateWindow(IActivationState? activationState)
-	{
-		return new Window(new AppShell());
-	}
+    public App()
+    {
+        InitializeComponent();
+        UserAppTheme = Preferences.Default.Get(ThemeKey, true) ? AppTheme.Dark : AppTheme.Light;
+    }
+
+    protected override Window CreateWindow(IActivationState? activationState)
+    {
+        // This single-screen app needs no Shell or navigation toolbar.
+        return new Window(new MainPage());
+    }
 }

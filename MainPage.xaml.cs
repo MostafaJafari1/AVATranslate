@@ -16,7 +16,6 @@ public partial class MainPage : ContentPage
     int lag;
     readonly string[] files = ["engine.bin","vad.bin","fa-00.bin","fa-01.bin","fa-02.bin","fa-03.bin"];
 
-    const string ThemeKey = "ava.dark.v1";
     bool pageReady, disposed, attached, sleeping, starting;
 
     Task? modelLoad;
@@ -60,12 +59,11 @@ public partial class MainPage : ContentPage
             InitializeComponent();
             Phase("controls");
             Scope.Drawable = new AvaWave();
-            ThemeSwitch.IsToggled = Preferences.Default.Get(ThemeKey, true);
-            ApplyTheme(ThemeSwitch.IsToggled);
+            ThemeSwitch.IsToggled = Application.Current?.UserAppTheme == AppTheme.Dark;
             ThemeSwitch.Toggled += (_, args) =>
             {
                 ApplyTheme(args.Value);
-                Preferences.Default.Set(ThemeKey, args.Value);
+                Preferences.Default.Set(App.ThemeKey, args.Value);
             };
             Note.Text = Preferences.Default.Get(Key, "");
             Mic.IsEnabled=true;
