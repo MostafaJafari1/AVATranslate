@@ -1,7 +1,6 @@
-using Android.App;
 using Android.Content;
+using Android.App;
 using Android.Content.PM;
-using DocUri = Android.Net.Uri;
 
 [assembly: UsesPermission("android.permission.RECORD_AUDIO")]
 [assembly: UsesPermission("android.permission.FOREGROUND_SERVICE")]
@@ -16,40 +15,6 @@ namespace AVATranslate;
         ConfigChanges.Density)]
 public class MainActivity : MauiAppCompatActivity
 {
-    const int DocumentRequest = 5729;
-    TaskCompletionSource<DocUri?>? pending;
-
-    internal async Task<DocUri?> DocumentAsync(bool save)
-    {
-        if (pending != null) return null;
-        using var request = new Intent(save ? Intent.ActionCreateDocument : Intent.ActionOpenDocument);
-        request.AddCategory(Intent.CategoryOpenable);
-        request.SetType(save ? "text/plain" : "audio/*");
-        if (save) request.PutExtra(Intent.ExtraTitle, $"Ava-{DateTime.Now:yyyyMMdd-HHmmss}.txt");
-        else request.PutExtra(Intent.ExtraMimeTypes, new[] {"audio/*","video/mp4","video/3gpp","application/ogg"});
-        var result = new TaskCompletionSource<DocUri?>(TaskCreationOptions.RunContinuationsAsynchronously);
-        pending = result;
-        try
-        {
-#pragma warning disable CS0618
-            StartActivityForResult(request, DocumentRequest);
-#pragma warning restore CS0618
-            return await result.Task;
-        }
-        finally { pending = null; }
-    }
-
-    protected override void OnActivityResult(int requestCode, Result resultCode, Intent? data)
-    {
-        base.OnActivityResult(requestCode,resultCode,data);
-        if (requestCode==DocumentRequest) pending?.TrySetResult(resultCode==Result.Ok ? data?.Data : null);
-    }
-
-    protected override void OnDestroy()
-    {
-        pending?.TrySetResult(null);
-        base.OnDestroy();
-    }
 }
 
 [Service(Exported=false,
@@ -103,7 +68,7 @@ public sealed class AvaMicService : Android.App.Service
             var manager=(NotificationManager)GetSystemService(NotificationService)!;
             if(OperatingSystem.IsAndroidVersionAtLeast(26))
             {
-                using var channel=new NotificationChannel(ChannelId,"ضبط گفتار آوا",NotificationImportance.Low);
+                using var channel=new NotificationChannel(ChannelId,"ضبط گفتار مترجم آوا",NotificationImportance.Low);
                 manager.CreateNotificationChannel(channel);
             }
             var options=PendingIntentFlags.UpdateCurrent;
@@ -118,7 +83,7 @@ public sealed class AvaMicService : Android.App.Service
             using var b=OperatingSystem.IsAndroidVersionAtLeast(26)
                 ? new Notification.Builder(this,ChannelId) : new Notification.Builder(this);
             b.SetSmallIcon(Android.Resource.Drawable.IcDialogInfo);
-            b.SetContentTitle("آوا در حال ضبط گفتار است");
+            b.SetContentTitle("مترجم آوا در حال ضبط گفتار است");
             b.SetContentText("برای بازگشت به برنامه لمس کن.");
             b.SetContentIntent(open);
             b.SetOngoing(true);

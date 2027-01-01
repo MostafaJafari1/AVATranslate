@@ -35,7 +35,7 @@ public partial class MainPage : ContentPage
         Dispatcher.Dispatch(() =>
         {
             if (pageReady && attached && visible && !sleeping && !disposed && !ready &&
-                !loading && active == null && !choosing)
+                !loading && active == null)
                 _ = EnsureModel();
         });
     }
@@ -46,13 +46,19 @@ public partial class MainPage : ContentPage
         Android.Util.Log.Error("AvaStartup", phase + " / " + error.GetType().Name + " / " + error.StackTrace);
     }
 
+    static void ApplyTheme(bool dark)
+    {
+        if (Application.Current is { } app)
+            app.UserAppTheme = dark ? AppTheme.Dark : AppTheme.Light;
+    }
+
     public MainPage()
     {
         try
         {
-            Phase("4.5 layout");
+            Phase("layout");
             InitializeComponent();
-            Phase("4.5 controls");
+            Phase("controls");
             Scope.Drawable = new AvaWave();
             ThemeSwitch.IsToggled = Preferences.Default.Get(ThemeKey, true);
             ApplyTheme(ThemeSwitch.IsToggled);
@@ -62,17 +68,17 @@ public partial class MainPage : ContentPage
                 Preferences.Default.Set(ThemeKey, args.Value);
             };
             Note.Text = Preferences.Default.Get(Key, "");
-            Mic.IsEnabled=Import.IsEnabled=true;
+            Mic.IsEnabled=true;
             Loaded += AttachTranscript;
             pageReady=true;
-            Phase("4.5 ready");
+            Phase("ready");
         }
         catch(Exception ex)
         {
             Report("layout", ex);
             Content=new ScrollView { Content=new Label { Margin=24, FontSize=16,
                 TextColor=Colors.White, BackgroundColor=Colors.Black,
-                Text="خطای شروع آوا ۴٫۵ — "+ex.GetBaseException().Message } };
+                Text="خطای شروع مترجم آوا — "+ex.GetBaseException().Message } };
         }
     }
 
@@ -80,50 +86,10 @@ public partial class MainPage : ContentPage
     {
         Loaded -= AttachTranscript;
         attached=true;
+        RequestTranslation();
         ScheduleWarmup();
         Note.HandlerChanged += ConfigureTranscript;
         ConfigureTranscript(null,EventArgs.Empty);
-    }
-
-    void ApplyTheme(bool dark)
-    {
-        this.BackgroundColor = Color.FromArgb(dark ? "#0E1320" : "#F4F7FB");
-        Tint1.TextColor = Color.FromArgb(dark ? "#FFFFFF" : "#14263C");
-        Tint2.TextColor = Color.FromArgb(dark ? "#77EAD2" : "#006A5E");
-        Tint3.TextColor = Color.FromArgb(dark ? "#FFFFFF" : "#14263C");
-        Tint4.Stroke = new SolidColorBrush(Color.FromArgb(dark ? "#324460" : "#D3DFEB"));
-        Tint4.BackgroundColor = Color.FromArgb(dark ? "#182339" : "#FFFFFF");
-        Status.TextColor = Color.FromArgb(dark ? "#C5D5F2" : "#314968");
-        ClockLabel.TextColor = Color.FromArgb(dark ? "#FFFFFF" : "#14263C");
-        Import.BackgroundColor = Color.FromArgb(dark ? "#203950" : "#D6F4ED");
-        Import.TextColor = Color.FromArgb(dark ? "#91F5E0" : "#005F51");
-        SwitchDraft.BackgroundColor = Color.FromArgb(dark ? "#243149" : "#E4EAF4");
-        SwitchDraft.TextColor = Color.FromArgb(dark ? "#D0DBF0" : "#233F64");
-        Heading.TextColor = Color.FromArgb(dark ? "#FFFFFF" : "#14263C");
-        CountLabel.TextColor = Color.FromArgb(dark ? "#9EB0CC" : "#485D79");
-        Tint5.BackgroundColor = Color.FromArgb(dark ? "#203950" : "#D6F4ED");
-        Tint5.TextColor = Color.FromArgb(dark ? "#91F5E0" : "#005F51");
-        Tint6.Stroke = new SolidColorBrush(Color.FromArgb(dark ? "#30415E" : "#BBCDE0"));
-        Tint6.BackgroundColor = Color.FromArgb(dark ? "#151E30" : "#FFFFFF");
-        Note.PlaceholderColor = Color.FromArgb(dark ? "#98A8C6" : "#596D85");
-        Note.TextColor = Color.FromArgb(dark ? "#FFFFFF" : "#14263C");
-        Tint7.TextColor = Color.FromArgb(dark ? "#A6B4CF" : "#475D75");
-        Tint8.Color = Color.FromArgb(dark ? "#2B3D55" : "#CDD9E6");
-        Tint9.TextColor = Color.FromArgb(dark ? "#77EAD2" : "#006A5E");
-        Tint10.TextColor = Color.FromArgb(dark ? "#B6C6DE" : "#435B74");
-        Actions.BackgroundColor = Color.FromArgb(dark ? "#111C2E" : "#EAF0F7");
-        Tint11.BackgroundColor = Color.FromArgb(dark ? "#124638" : "#D3F4E2");
-        Tint11.TextColor = Color.FromArgb(dark ? "#A0FFD1" : "#095536");
-        Tint12.Fill = new SolidColorBrush(Color.FromArgb(dark ? "#78F4B6" : "#08754A"));
-        Tint13.BackgroundColor = Color.FromArgb(dark ? "#1B385D" : "#D7E9FF");
-        Tint13.TextColor = Color.FromArgb(dark ? "#C5E5FF" : "#114777");
-        Tint14.Fill = new SolidColorBrush(Color.FromArgb(dark ? "#8AC7FF" : "#115A9B"));
-        Tint15.BackgroundColor = Color.FromArgb(dark ? "#2B4063" : "#D6E1F1");
-        Tint15.TextColor = Color.FromArgb(dark ? "#FFFFFF" : "#14263C");
-        Tint16.BackgroundColor = Color.FromArgb(dark ? "#2B4063" : "#D6E1F1");
-        Tint16.TextColor = Color.FromArgb(dark ? "#FFFFFF" : "#14263C");
-        ClearText.BackgroundColor = Color.FromArgb(dark ? "#362538" : "#FFE3E6");
-        ClearText.TextColor = Color.FromArgb(dark ? "#FFC1C8" : "#9E2133");
     }
 
     Android.Widget.EditText? editorView;
@@ -198,14 +164,6 @@ public partial class MainPage : ContentPage
         Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(55),ApplyPosition);
     }
 
-    void OnLatest(object? sender,EventArgs e)
-    {
-        dragging=false;
-        followEnd=true;
-        Note.CursorPosition=Note.Text?.Length ?? 0;
-        PositionTranscript();
-    }
-
     protected override void OnAppearing()
     {
         base.OnAppearing();
@@ -217,7 +175,7 @@ public partial class MainPage : ContentPage
             window.Resumed += OnWindowResumed;
             window.Destroying += Destroy;
         }
-        if(pageReady) Phase("4.5 visible");
+        if(pageReady) Phase("visible");
         sleeping=false;
         ScheduleWarmup();
     }
@@ -242,6 +200,7 @@ public partial class MainPage : ContentPage
     void Destroy(object? sender, EventArgs e)
     {
         disposed=true;
+        StopTranslation();
         AvaMicService.End();
         active?.Cancel();
         if (owner != null) { owner.Stopped -= OnWindowStopped; owner.Resumed -= OnWindowResumed; owner.Destroying -= Destroy; owner = null; }
@@ -322,11 +281,10 @@ public partial class MainPage : ContentPage
     async Task LoadModel()
     {
         if (ready || loading || disposed) return;
-        Phase("4.5 loading engine");
+        Phase("loading engine");
         loading = true;
         Status.Text="بارگذاری مدل فارسی…";
-        Actions.IsEnabled=SwitchDraft.IsEnabled=Import.IsEnabled=false;
-        Mic.IsEnabled = !call && !choosing && !starting;
+        Mic.IsEnabled = !starting;
         Mic.Text = "شروع گفتار";
         try
         {
@@ -362,7 +320,7 @@ public partial class MainPage : ContentPage
             Status.Text="آماده‌سازی موتور فارسی…";
             await Exchange("init");
             await WaitFor("ready");
-            Phase("4.5 engine ready");
+            Phase("engine ready");
             ready=true;
             Status.Text="مدل فارسی آماده است";
         }
@@ -372,9 +330,7 @@ public partial class MainPage : ContentPage
 
     void ResetButton()
     {
-        Import.IsEnabled=true;
-        Actions.IsEnabled=SwitchDraft.IsEnabled=true;
-        Mic.Text=call ? "بازگشت به گفتار" : "شروع گفتار";
+        Mic.Text="شروع گفتار";
         Mic.IsEnabled=true;
         Mic.BackgroundColor=Color.FromArgb("#68EDD0");
         Note.IsReadOnly=false;
@@ -385,13 +341,9 @@ public partial class MainPage : ContentPage
     async void OnMic(object? sender, EventArgs e)
     {
         if (active != null) { Mic.IsEnabled=false; active.Cancel(); return; }
-        if (choosing && !importing) return;
         if (disposed || sleeping) return;
-        if (call && loading) return;
-        if (call) { ShowDraft(false); Status.Text="آمادهٔ گفتار"; return; }
         if (starting) return;
         starting=true;
-        Import.IsEnabled=SwitchDraft.IsEnabled=Actions.IsEnabled=false;
         Mic.IsEnabled=false;
         Task? capture=null;
         var meter=Dispatcher.CreateTimer();
@@ -430,7 +382,7 @@ public partial class MainPage : ContentPage
                 Volatile.Write(ref full,true);
             }));
             Mic.BackgroundColor=Color.FromArgb("#FF9386");
-            Mic.Text="توقف و نهایی کردن";
+            Mic.Text="توقف";
             Mic.IsEnabled=true;
             Status.Text="در حال شنیدن…";
             meter.Tick+=(_,_)=>{
@@ -547,297 +499,35 @@ public partial class MainPage : ContentPage
 
     void OnChanged(object? sender, TextChangedEventArgs e)
     {
-        string value=e.NewTextValue ?? "";
-        if(!Note.IsReadOnly) scrollRevision++;
-        CountLabel.Text=$"{value.Split((char[]?)null,StringSplitOptions.RemoveEmptyEntries).Length} واژه";
-        if(active==null && !importing) Preferences.Default.Set(DraftKey,value);
+        if (!Note.IsReadOnly) scrollRevision++;
+        if (active == null) Preferences.Default.Set(Key, e.NewTextValue ?? "");
+        if (attached && !disposed) RequestTranslation();
     }
 
     async void OnCopy(object? sender, EventArgs e)
     {
-        if(string.IsNullOrWhiteSpace(Note.Text)) return;
-        await Clipboard.Default.SetTextAsync(Note.Text);
-        if(active==null) Status.Text="متن کپی شد.";
+        var value = ReferenceEquals(sender, CopyEnglish) ? English.Text : Note.Text;
+        if (string.IsNullOrWhiteSpace(value)) return;
+        try
+        {
+            await Clipboard.Default.SetTextAsync(value);
+            if (active == null) Status.Text = "متن کپی شد.";
+        }
+        catch (Exception) { Status.Text = "کپی انجام نشد."; }
+    }
+
+    async void OnShare(object? sender, EventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(English.Text)) return;
+        try { await Share.Default.RequestAsync(new ShareTextRequest { Text = English.Text, Title = "اشتراک ترجمه" }); }
+        catch (Exception) { Status.Text = "اشتراک‌گذاری انجام نشد."; }
     }
 
     async void OnClear(object? sender, EventArgs e)
     {
-        if(active==null && !string.IsNullOrEmpty(Note.Text) &&
-            await DisplayAlertAsync("پاک کردن متن","تمام متن پاک شود؟","پاک کن","انصراف"))
-            Note.Text="";
-    }
-
-    const string CallKey = "ava.call.v1";
-    bool call, importing, choosing;
-    string DraftKey => call ? CallKey : Key;
-    static MainActivity Phone => Platform.CurrentActivity as MainActivity ??
-        throw new InvalidOperationException("صفحه هنوز آماده نیست.");
-
-    void ShowDraft(bool showCall)
-    {
-        followEnd=true;
-        call = showCall;
-        Heading.Text = call ? "متن آخرین تماس" : "متن گفتار";
-        SwitchDraft.Text = call ? "بازگشت به گفتار" : "آخرین تماس";
-        Note.Text = Preferences.Default.Get(DraftKey, "");
-        ClockLabel.Text = "00:00";
-        Scope.Drawable = new AvaWave();
-        Scope.Invalidate();
-        ResetButton();
-    }
-
-    void OnSwitch(object? sender, EventArgs e)
-    {
-        if (active!=null || choosing || loading) return;
-        ShowDraft(!call);
-        Status.Text = call ? "متن تماس را بررسی و ذخیره کن." : "آمادهٔ گفتار";
-    }
-
-    bool GetMessage(out string message)
-    {
-        message = Note.Text?.Trim() ?? "";
-        if (message.Length==0) Status.Text="متنی برای ارسال یا ذخیره وجود ندارد.";
-        return message.Length>0 && active==null;
-    }
-
-    void OnWhatsApp(object? sender, EventArgs e)
-    {
-        if (!GetMessage(out var text)) return;
-        try
-        {
-            foreach (var package in new[]{"com.whatsapp","com.whatsapp.w4b"})
-            {
-                using var send = new Android.Content.Intent(Android.Content.Intent.ActionSend);
-                send.SetType("text/plain");
-                send.SetPackage(package);
-                send.PutExtra(Android.Content.Intent.ExtraText,text);
-                try { Phone.StartActivity(send); return; }
-                catch(Android.Content.ActivityNotFoundException) { }
-            }
-            Status.Text="واتساپ یا واتساپ بیزینس پیدا نشد.";
-        }
-        catch(Exception ex) { Status.Text="باز کردن واتساپ ممکن نشد — "+ex.Message; }
-    }
-
-    void OnSms(object? sender, EventArgs e)
-    {
-        if(!GetMessage(out var text)) return;
-        try
-        {
-            using var send = new Android.Content.Intent(Android.Content.Intent.ActionSendto,Android.Net.Uri.Parse("smsto:"));
-            send.PutExtra("sms_body",text);
-            send.PutExtra(Android.Content.Intent.ExtraText,text);
-            Phone.StartActivity(send);
-        }
-        catch(Exception ex) { Status.Text="برنامهٔ پیامک باز نشد — "+ex.Message; }
-    }
-
-    async void OnSave(object? sender, EventArgs e)
-    {
-        if(choosing || !GetMessage(out var text)) return;
-        choosing=true;
-        try
-        {
-            var uri=await Phone.DocumentAsync(true);
-            if(uri==null) return;
-            await using(var stream=Phone.ContentResolver!.OpenOutputStream(uri,"wt") ?? throw new IOException("فایل باز نشد."))
-                await stream.WriteAsync(System.Text.Encoding.UTF8.GetBytes(text));
-            Status.Text="فایل متنی ذخیره شد.";
-        }
-        catch(Exception ex) { Status.Text="ذخیره انجام نشد — "+ex.Message; }
-        finally { choosing=false; }
-    }
-
-    async void OnImport(object? sender, EventArgs e)
-    {
-        if(starting || loading || disposed || active!=null || choosing) return;
-        if(!ready) { choosing=true; try { await EnsureModel(); } finally { choosing=false; } if(!ready || !visible || sleeping || disposed) return; }
-        choosing=true;
-        Import.IsEnabled=Mic.IsEnabled=SwitchDraft.IsEnabled=Actions.IsEnabled=false;
-        Task? decode=null;
-        bool started=false;
-        try
-        {
-            if(!string.IsNullOrWhiteSpace(Preferences.Default.Get(CallKey,"")) &&
-                !await DisplayAlertAsync("متن آخرین تماس","اگر تبدیل موفق باشد، متن تماس قبلی جایگزین می‌شود. برای نگه‌داشتن آن ابتدا ذخیره‌اش کن.","ادامه","انصراف")) return;
-            var uri=await Phone.DocumentAsync(false);
-            if(uri==null) return;
-            active=new CancellationTokenSource();
-            importing=true;
-            var token=active.Token;
-            var wave=new AvaWave();
-            Scope.Drawable=wave;
-            Note.Unfocus();
-            followEnd=true;
-            Note.IsReadOnly=true;
-            PositionTranscript();
-            Heading.Text="تبدیل صدای تماس";
-            Note.Text="";
-            prefix=line="";
-            Mic.Text="لغو تبدیل";
-            Mic.IsEnabled=true;
-            Mic.BackgroundColor=Color.FromArgb("#FF9386");
-            Status.Text="در حال خواندن فایل…";
-            started=true;
-            await Exchange("beginFile");
-            var channel=Channel.CreateBounded<byte[]>(3);
-            decode=Task.Run(()=>DecodeFile(uri,channel.Writer,token));
-            long samples=0;
-            await foreach (var block in channel.Reader.ReadAllAsync(token))
-            {
-                token.ThrowIfCancellationRequested();
-                await Exchange("filePcm",Convert.ToBase64String(block));
-                var deadline=DateTime.UtcNow.AddSeconds(90);
-                while(lag>1)
-                {
-                    if(DateTime.UtcNow>deadline) throw new TimeoutException("موتور پاسخ نداد.");
-                    await Task.Delay(60,token);
-                    await Exchange("poll");
-                }
-                samples+=block.Length/2;
-                var pcm=new short[block.Length/2];
-                Buffer.BlockCopy(block,0,pcm,0,block.Length);
-                for(int i=0;i<pcm.Length;i+=640)
-                {
-                    var slice=pcm[i..Math.Min(i+640,pcm.Length)];
-                    wave.Add(slice,slice.Length);
-                }
-                Scope.Invalidate();
-                ClockLabel.Text=$"{samples/960000:00}:{samples/16000%60:00}";
-                Status.Text="تبدیل آفلاین تماس… صفحه را باز نگه دار.";
-            }
-            await decode;
-            if(samples==0) throw new IOException("فایل صدا خالی است.");
-            token.ThrowIfCancellationRequested();
-            await Exchange("finishFile");
-            await WaitFor("done",token);
-            token.ThrowIfCancellationRequested();
-            started=false;
-            if(!string.IsNullOrWhiteSpace(line))
-            {
-                Preferences.Default.Set(CallKey,line);
-                call=true;
-                Status.Text="متن تماس ذخیره شد. برای نسخهٔ جداگانه «ذخیره متن» را بزن.";
-            }
-            else Status.Text="گفتاری تشخیص داده نشد. متن قبلی حفظ شد.";
-        }
-        catch(OperationCanceledException) { Status.Text="تبدیل لغو شد."; }
-        catch(Exception ex) { Status.Text="خطای تبدیل — "+ex.Message; }
-        finally
-        {
-            active?.Cancel();
-            if(decode!=null) { try { await decode; } catch { } }
-            if(started)
-            {
-                try { await Exchange("abortFile"); await WaitFor("done"); }
-                catch { ReleaseEngine(); }
-            }
-            active?.Dispose(); active=null;
-            importing=choosing=false;
-            ShowDraft(call);
-        }
-    }
-
-    // Decode using Android codecs, mix channels to mono and resample continuously.
-    static void DecodeFile(Android.Net.Uri uri,ChannelWriter<byte[]> output,CancellationToken cancel)
-    {
-        try
-        {
-            using var extractor=new Media.MediaExtractor();
-            extractor.SetDataSource(Android.App.Application.Context,uri,null);
-            int track=-1;
-            for(int i=0;i<extractor.TrackCount;i++)
-            {
-                using var fmt=extractor.GetTrackFormat(i);
-                if(fmt.GetString("mime")?.StartsWith("audio/")==true) { track=i; break; }
-            }
-            if(track<0) throw new IOException("فایل ترک صوتی ندارد.");
-            extractor.SelectTrack(track);
-            using var format=extractor.GetTrackFormat(track);
-            using var codec=Media.MediaCodec.CreateDecoderByType(format.GetString("mime")!)!;
-            codec.Configure(format,null,null,Media.MediaCodecConfigFlags.None);
-            codec.Start();
-            try
-            {
-                using var info=new Media.MediaCodec.BufferInfo();
-                int rate=format.GetInteger("sample-rate"), channels=format.GetInteger("channel-count"),encoding=2;
-                bool inputEnded=false;
-                byte[] chunk=new byte[32000];
-                int offset=0;
-                long phase=0, sum=0;
-                var deadline=DateTime.UtcNow.AddSeconds(25);
-                while(true)
-                {
-                    cancel.ThrowIfCancellationRequested();
-                    if(DateTime.UtcNow>deadline) throw new IOException("خواندن فایل متوقف شد.");
-                    int input=inputEnded ? -1 : codec.DequeueInputBuffer(5000);
-                    if(input>=0)
-                    {
-                        using var buf=codec.GetInputBuffer(input)!;
-                        buf.Clear();
-                        int n=extractor.ReadSampleData(buf,0);
-                        inputEnded=n<0;
-                        codec.QueueInputBuffer(input,0,Math.Max(0,n),inputEnded?0:extractor.SampleTime,
-                            inputEnded ? Media.MediaCodecBufferFlags.EndOfStream : 0);
-                        if(!inputEnded) extractor.Advance();
-                    }
-                    int id=codec.DequeueOutputBuffer(info,10000);
-                    if(id==-2)
-                    {
-                        using var f=codec.OutputFormat;
-                        rate=f.GetInteger("sample-rate"); channels=f.GetInteger("channel-count");
-                        encoding=f.ContainsKey("pcm-encoding")?f.GetInteger("pcm-encoding"):2;
-                        if(encoding!=2 && encoding!=4) throw new IOException("قالب نمونهٔ صدا پشتیبانی نمی‌شود.");
-                        phase=sum=0;
-                    }
-                    if(id<0) continue;
-                    try
-                    {
-                        if(rate<=0 || channels<=0) throw new IOException("نرخ یا کانال صوتی نامعتبر است.");
-                        if(info.Size>0 && (info.Flags & Media.MediaCodecBufferFlags.CodecConfig)==0)
-                        {
-                            using var b=codec.GetOutputBuffer(id)!;
-                            b.Position(info.Offset);
-                            var src=new byte[info.Size];
-                            b.Get(src);
-                            int width=encoding==4?4:2;
-                            for(int p=0;p+width*channels<=src.Length;p+=width*channels)
-                            {
-                                long mono=0;
-                                for(int c=0;c<channels;c++)
-                                    mono+=width==2?BitConverter.ToInt16(src,p+2*c):
-                                        (int)(Math.Clamp(BitConverter.ToSingle(src,p+4*c),-1f,1f)*32767);
-                                mono/=channels;
-                                long remaining=16000;
-                                while(remaining>0)
-                                {
-                                    long part=Math.Min(remaining,rate-phase);
-                                    sum+=mono*part; phase+=part; remaining-=part;
-                                    if(phase==rate)
-                                    {
-                                        int sample=(int)(sum/rate);
-                                        chunk[offset++]=(byte)sample;
-                                        chunk[offset++]=(byte)(sample>>8);
-                                        phase=sum=0;
-                                        if(offset==chunk.Length)
-                                        {
-                                            output.WriteAsync(chunk,cancel).AsTask().GetAwaiter().GetResult();
-                                            chunk=new byte[32000]; offset=0;
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    finally { codec.ReleaseOutputBuffer(id,false); }
-                    deadline=DateTime.UtcNow.AddSeconds(25);
-                    if((info.Flags & Media.MediaCodecBufferFlags.EndOfStream)!=0) break;
-                }
-                if(offset>0) output.WriteAsync(chunk[..offset],cancel).AsTask().GetAwaiter().GetResult();
-            }
-            finally { codec.Stop(); codec.Release(); extractor.Release(); }
-        }
-        finally { output.TryComplete(); }
+        if (active == null && !string.IsNullOrEmpty(Note.Text) &&
+            await DisplayAlertAsync("پاک کردن", "متن فارسی و ترجمه پاک شوند؟", "پاک کن", "انصراف"))
+            Note.Text = "";
     }
 
     // Adapted from TinyASR Desktop's engine.js. Runs only packaged code and bytes.
