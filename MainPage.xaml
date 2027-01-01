@@ -1,0 +1,74 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+ xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+ x:Class="AVATranscribe.MainPage" Shell.NavBarIsVisible="False"
+ BackgroundColor="#0E1320" FlowDirection="RightToLeft">
+ <Grid RowDefinitions="*,Auto">
+ <ScrollView Grid.Row="0">
+  <VerticalStackLayout Padding="21,24" Spacing="11">
+   <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+    <VerticalStackLayout Spacing="0">
+     <Label x:Name="Tint1" Text="آوا" FontSize="32" FontAttributes="Bold" TextColor="#FFFFFF"/>
+     <Label x:Name="Tint2" Text="فارسی   •   آفلاین   •   ۴٫۵" TextColor="#77EAD2" FontSize="13"/>
+    </VerticalStackLayout>
+    <HorizontalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
+     <Label x:Name="Tint3" Text="حالت تیره" TextColor="#FFFFFF" FontSize="14" VerticalOptions="Center"/>
+     <Switch x:Name="ThemeSwitch" OnColor="#168777" ThumbColor="#FFFFFF"
+       SemanticProperties.Description="حالت تیره" VerticalOptions="Center"/>
+    </HorizontalStackLayout>
+   </Grid>
+   <Border x:Name="Tint4" Stroke="#324460" BackgroundColor="#182339" StrokeShape="RoundRectangle 24" Padding="16">
+    <VerticalStackLayout Spacing="12">
+     <Grid ColumnDefinitions="*,Auto">
+      <Label x:Name="Status" Text="بارگذاری مدل فارسی…" TextColor="#C5D5F2" FontSize="14" VerticalOptions="Center"/>
+      <Label Grid.Column="1" x:Name="ClockLabel" Text="00:00" TextColor="#FFFFFF" FlowDirection="LeftToRight" FontSize="22" Margin="6,0"/>
+     </Grid>
+     <Border StrokeThickness="0" StrokeShape="RoundRectangle 12" BackgroundColor="#141F33" Padding="8,4">
+      <GraphicsView x:Name="Scope" HeightRequest="56" FlowDirection="LeftToRight"/>
+     </Border>
+     <Button x:Name="Mic" Text="شروع گفتار" Clicked="OnMic" IsEnabled="False" HeightRequest="58" CornerRadius="19" FontSize="18" FontAttributes="Bold" BackgroundColor="#68EDD0" TextColor="#0A1D29"/>
+    </VerticalStackLayout>
+   </Border>
+   <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+    <Button x:Name="Import" Text="تبدیل صدای تماس از فایل" IsEnabled="False" Clicked="OnImport" BackgroundColor="#203950" TextColor="#91F5E0" CornerRadius="15" FontSize="14"/>
+    <Button x:Name="SwitchDraft" Grid.Column="1" Text="آخرین تماس" Clicked="OnSwitch" BackgroundColor="#243149" TextColor="#D0DBF0" CornerRadius="15" FontSize="13"/>
+   </Grid>
+   <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+    <Label VerticalOptions="Center" x:Name="Heading" Text="متن گفتار" FontSize="19" FontAttributes="Bold" TextColor="#FFFFFF"/>
+    <Label Grid.Column="1" x:Name="CountLabel" Text="۰ واژه" TextColor="#9EB0CC" VerticalOptions="Center"/>
+    <Button x:Name="Tint5" Grid.Column="2" Text="انتهای متن ↓" Clicked="OnLatest"
+       BackgroundColor="#203950" TextColor="#91F5E0" FontSize="13" Padding="10,0"
+       HeightRequest="42" CornerRadius="14" SemanticProperties.Description="رفتن به انتهای متن و دنبال کردن گفتار"/>
+   </Grid>
+   <Border x:Name="Tint6" Stroke="#30415E" BackgroundColor="#151E30" StrokeShape="RoundRectangle 20" Padding="12">
+    <Editor x:Name="Note" TextChanged="OnChanged" Placeholder="متن اینجا ظاهر می‌شود…" PlaceholderColor="#98A8C6"
+       TextColor="#FFFFFF" BackgroundColor="Transparent" AutoSize="Disabled" HeightRequest="224" FontSize="19"/>
+   </Border>
+   <Label x:Name="Tint7" Text="ضبط بعد از زدن شروع در پس‌زمینه هم ادامه دارد. برای پایان، توقف را در برنامه یا اعلان بزن. آوا تماس را ضبط نمی‌کند." TextColor="#A6B4CF" FontSize="13"/>
+   <VerticalStackLayout Margin="0,6,0,2" Spacing="6">
+    <BoxView x:Name="Tint8" HeightRequest="1" Color="#2B3D55" Margin="12,0,12,8"/>
+    <Label x:Name="Tint9" Text="سازنده مصطفی ۱۴۰۵" HorizontalTextAlignment="Center"
+           TextColor="#77EAD2" FontAttributes="Bold" FontSize="15"/>
+    <Label x:Name="Tint10" Text="بر اساس مدل گفتار به متن تلگرام" HorizontalTextAlignment="Center"
+           TextColor="#B6C6DE" FontSize="13"/>
+   </VerticalStackLayout>
+  </VerticalStackLayout>
+ </ScrollView>
+   <VerticalStackLayout Grid.Row="1" x:Name="Actions" Padding="16,10,16,12" BackgroundColor="#111C2E" Spacing="8">
+    <Grid ColumnDefinitions="*,*" ColumnSpacing="9">
+     <Grid>
+      <Button x:Name="Tint11" AutomationId="WhatsAppSend" Text="واتساپ" Clicked="OnWhatsApp" BackgroundColor="#124638" TextColor="#A0FFD1" CornerRadius="16" HeightRequest="50" Padding="12,0"/>
+      <Path x:Name="Tint12" InputTransparent="True" FlowDirection="LeftToRight" HorizontalOptions="End" VerticalOptions="Center" Margin="12,0" WidthRequest="23" HeightRequest="23" Aspect="Uniform" Fill="#78F4B6" Data="M12,0 A12,12 0 1 1 6,22.4 L0,24 L1.7,18 A12,12 0 0 1 12,0 Z M12,2 A10,10 0 0 0 3.9,17.7 L2.9,21 L6.4,20 A10,10 0 1 0 12,2 Z M7,6 Q8.4,5 9,6.4 L10.2,9 Q10.6,9.6 9.2,11 Q10.5,14 14,15 L15.4,13.4 Q16,13 18.6,14.6 Q19,17.6 15.6,18 Q10,17 6.6,11 Q5.1,8 7,6 Z"/>
+     </Grid>
+     <Grid Grid.Column="1">
+      <Button x:Name="Tint13" AutomationId="SmsSend" Text="پیامک" Clicked="OnSms" BackgroundColor="#1B385D" TextColor="#C5E5FF" CornerRadius="16" HeightRequest="50" Padding="12,0"/>
+      <Path x:Name="Tint14" InputTransparent="True" FlowDirection="LeftToRight" HorizontalOptions="End" VerticalOptions="Center" Margin="12,0" WidthRequest="23" HeightRequest="23" Aspect="Uniform" Fill="#8AC7FF" Data="M3,1 H21 Q23,1 23,4 V16 Q23,19 20,19 H9 L2,24 V19 Q0,18 0,16 V4 Q0,1 3,1 Z M5,6 H18 V8 H5 Z M5,11 H14 V13 H5 Z"/>
+     </Grid>
+    </Grid>
+    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="7">
+     <Button x:Name="Tint15" Text="کپی" Clicked="OnCopy" BackgroundColor="#2B4063" TextColor="#FFFFFF" CornerRadius="14"/>
+     <Button x:Name="Tint16" Grid.Column="1" Text="ذخیره متن" Clicked="OnSave" BackgroundColor="#2B4063" TextColor="#FFFFFF" CornerRadius="14" FontSize="13" Padding="3,0"/>
+     <Button x:Name="ClearText" Grid.Column="2" Text="پاک کردن" Clicked="OnClear" BackgroundColor="#362538" TextColor="#FFC1C8" CornerRadius="14" FontSize="13" Padding="3,0"/>
+    </Grid>
+   </VerticalStackLayout>
+ </Grid>
+</ContentPage>
