@@ -56,10 +56,12 @@
   </Border>
   <Border Grid.Row="3" Style="{StaticResource Panel}" BackgroundColor="{AppThemeBinding Light=#E1F7F1, Dark=#103336}" Stroke="{AppThemeBinding Light=#B4E5DC, Dark=#235550}">
    <Grid RowDefinitions="Auto,*,Auto">
-    <Grid ColumnDefinitions="*,Auto,Auto">
+    <Grid ColumnDefinitions="*,Auto,Auto,Auto">
      <Label Text="انگلیسی" Style="{StaticResource Language}"/>
-     <Button Grid.Column="1" x:Name="CopyEnglish" Text="کپی" Clicked="OnCopy" Style="{StaticResource Chip}" IsEnabled="False" SemanticProperties.Description="کپی ترجمه انگلیسی"/>
-     <Button Grid.Column="2" x:Name="ShareEnglish" Text="اشتراک" Clicked="OnShare" Style="{StaticResource Chip}" IsEnabled="False"/>
+     <Button Grid.Column="1" x:Name="Listen" Text="🔊 پخش" Clicked="OnListen" Style="{StaticResource Chip}" IsEnabled="False"
+             SemanticProperties.Description="پخش یا توقف تلفظ آمریکایی" BackgroundColor="{AppThemeBinding Light=#BAEADD, Dark=#1C4E4F}"/>
+     <Button Grid.Column="2" x:Name="CopyEnglish" Text="کپی" Clicked="OnCopy" Style="{StaticResource Chip}" IsEnabled="False" SemanticProperties.Description="کپی ترجمه انگلیسی"/>
+     <Button Grid.Column="3" x:Name="ShareEnglish" Text="اشتراک" Clicked="OnShare" Style="{StaticResource Chip}" IsEnabled="False"/>
     </Grid>
     <Editor Grid.Row="1" x:Name="English" AutoSize="Disabled" FlowDirection="LeftToRight" HorizontalTextAlignment="Start"
             IsReadOnly="True" Placeholder="English translation" FontSize="18" BackgroundColor="Transparent"
@@ -67,7 +69,13 @@
     <Grid Grid.Row="2" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
      <Label x:Name="TranslationStatus" VerticalOptions="Center" FontSize="12" TextColor="{AppThemeBinding Light=#265B56, Dark=#B3DCD7}"/>
      <Button Grid.Column="1" x:Name="Retry" Text="تلاش دوباره" Style="{StaticResource Chip}" Clicked="OnRetry" IsVisible="False"/>
-     <Label Grid.Row="1" Grid.ColumnSpan="2" Text="QuickMT   ·   FA → EN" FontSize="11" FlowDirection="LeftToRight" TextColor="{AppThemeBinding Light=#265B56, Dark=#B3DCD7}"/>
+     <Grid Grid.Row="1" Grid.ColumnSpan="2" ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="3">
+      <Button Text="صدای آمریکا" Clicked="OnChooseVoice" Style="{StaticResource Chip}" FontSize="13" Padding="4,0"/>
+      <Button Grid.Column="1" x:Name="Speed" Text="1×" FlowDirection="LeftToRight" Clicked="OnSpeed" Style="{StaticResource Chip}" SemanticProperties.Description="سرعت تلفظ"/>
+      <Label Grid.Column="2" Text="پخش خودکار" HorizontalOptions="End" VerticalOptions="Center" FontSize="12"
+             TextColor="{AppThemeBinding Light=#265B56, Dark=#B3DCD7}"/>
+      <Switch Grid.Column="3" x:Name="AutoSpeak" ThumbColor="White" OnColor="#168777" SemanticProperties.Description="پخش خودکار ترجمه"/>
+     </Grid>
     </Grid>
    </Grid>
   </Border>

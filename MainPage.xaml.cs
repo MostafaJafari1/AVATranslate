@@ -65,6 +65,7 @@ public partial class MainPage : ContentPage
                 ApplyTheme(args.Value);
                 Preferences.Default.Set(App.ThemeKey, args.Value);
             };
+            ConfigureSpeech();
             Note.Text = Preferences.Default.Get(Key, "");
             Mic.IsEnabled=true;
             Loaded += AttachTranscript;
@@ -188,6 +189,7 @@ public partial class MainPage : ContentPage
     void OnWindowStopped(object? sender, EventArgs e)
     {
         sleeping=true;
+        StopPlayback();
         // Keep the model and any user-started session alive.
     }
     void OnWindowResumed(object? sender, EventArgs e)
@@ -198,6 +200,8 @@ public partial class MainPage : ContentPage
     void Destroy(object? sender, EventArgs e)
     {
         disposed=true;
+        StopPlayback();
+        speaker?.Dispose();
         StopTranslation();
         AvaMicService.End();
         active?.Cancel();
@@ -341,6 +345,9 @@ public partial class MainPage : ContentPage
         if (active != null) { Mic.IsEnabled=false; active.Cancel(); return; }
         if (disposed || sleeping) return;
         if (starting) return;
+        StopPlayback();
+        Listen.IsEnabled = false;
+        bool recognized = false;
         starting=true;
         Mic.IsEnabled=false;
         Task? capture=null;
@@ -431,6 +438,7 @@ public partial class MainPage : ContentPage
             Status.Text="نهایی کردن متن…";
             await Exchange("stop");
             await WaitFor("done");
+            recognized = !string.IsNullOrWhiteSpace(line);
             started=false;
             Preferences.Default.Set(Key,Note.Text ?? "");
             Status.Text=full ? "صف صدا پر شد. صدای دریافت‌شده تا توقف پردازش شد." :
@@ -449,7 +457,12 @@ public partial class MainPage : ContentPage
             if(capture!=null) { try { await capture; } catch { /* reported above */ } }
             AvaMicService.End();
             active?.Dispose(); active=null;
-            if (!disposed) ResetButton();
+            if (!disposed)
+            {
+                ResetButton();
+                if (recognized && !sleeping) pendingSpeech = true;
+                RefreshPlayback();
+            }
         }
     }
 
@@ -499,7 +512,13 @@ public partial class MainPage : ContentPage
     {
         if (!Note.IsReadOnly) scrollRevision++;
         if (active == null) Preferences.Default.Set(Key, e.NewTextValue ?? "");
-        if (attached && !disposed) RequestTranslation();
+        if (attached && !disposed)
+        {
+            StopPlayback();
+            pendingSpeech = !starting && active == null && !sleeping;
+            Listen.IsEnabled = false;
+            RequestTranslation();
+        }
     }
 
     async void OnCopy(object? sender, EventArgs e)

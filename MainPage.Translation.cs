@@ -58,6 +58,7 @@ public partial class MainPage
                 English.Text = string.Join("\n", results);
                 ShareEnglish.IsEnabled = CopyEnglish.IsEnabled = !string.IsNullOrWhiteSpace(English.Text);
                 TranslationStatus.Text = "";
+                RefreshPlayback();
                 return;
             }
         }

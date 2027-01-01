@@ -11,7 +11,15 @@ A Persian-to-English translator for Android built with .NET MAUI. Speak Persian 
 3. Edit the Persian text to correct recognition errors. The English result refreshes automatically after a short pause. Copy either text or use **اشتراک** to share the English result through Android.
 4. After the translation model is ready, try a different sentence in airplane mode. The Persian speech model is already packaged with the app.
 
-Only Persian-to-English translation is implemented. English dictation, reverse translation and synthesized speech are outside this build.
+## Listen to the translation
+
+Tap **🔊 پخش** beside the English result to listen, then **توقف** to stop. Tap **صدای آمریکا** to choose an installed US English voice and hear a preview. With no translation on screen, Ava reads a sample greeting. Tap **1×** to choose a speed from 0.75× to 1.3×.
+
+**پخش خودکار** is off by default. When enabled, it reads new translations after a pause in typing or after dictation finishes. Starting the microphone, editing the source or leaving the app stops playback. Voice, speed and autoplay settings persist between launches.
+
+[Android speech playback](Platforms/Android/AmericanSpeaker.cs) uses the device's default text-to-speech engine. Ava selects only en-US voices marked as offline and installed by that engine. No extra speech model is bundled. If no voice is available, install English (United States) voice data in Android's text-to-speech settings and retry. Persian transcription and translation continue to work without a voice.
+
+English dictation and reverse translation are outside this build.
 
 ## How it works
 
@@ -66,3 +74,6 @@ The publish target also copies the signed package to **مترجم آوا.apk** i
 - Clear the draft during translation and confirm that the result stays empty.
 - Dictate a sentence, stop from the notification, edit the transcript and copy the English result.
 - Switch themes, restart and verify that the draft and theme are restored.
+
+- In airplane mode, test voice selection, speed changes, stopping a long translation and starting the microphone during playback.
+- With autoplay enabled, confirm that interim speech transcripts stay silent and that restarting with a saved draft does not read it aloud.
