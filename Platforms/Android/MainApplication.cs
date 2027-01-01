@@ -1,7 +1,7 @@
 ﻿using Android.App;
 using Android.Runtime;
 
-namespace AVATranscribe;
+namespace AVATranslate;
 
 [Application]
 public class MainApplication : MauiApplication

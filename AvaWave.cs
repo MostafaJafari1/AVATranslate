@@ -1,5 +1,5 @@
 using Microsoft.Maui.Graphics;
-namespace AVATranscribe;
+namespace AVATranslate;
 
 internal sealed class AvaWave : IDrawable
 {

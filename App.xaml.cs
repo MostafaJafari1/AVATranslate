@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 
-namespace AVATranscribe;
+namespace AVATranslate;
 
 public partial class App : Application
 {

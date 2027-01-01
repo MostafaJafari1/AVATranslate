@@ -1,6 +1,6 @@
 using Foundation;
 
-namespace AVATranscribe;
+namespace AVATranslate;
 
 [Register("SceneDelegate")]
 public class SceneDelegate : MauiUISceneDelegate

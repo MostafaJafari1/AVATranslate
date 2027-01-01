@@ -1,8 +1,8 @@
 <Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    x:Class="AVATranscribe.AppShell"
-    xmlns:local="clr-namespace:AVATranscribe"
-    Title="AVATranscribe">
+    x:Class="AVATranslate.AppShell"
+    xmlns:local="clr-namespace:AVATranslate"
+    Title="AVATranslate">
 
     <ShellContent
         Title="Home"

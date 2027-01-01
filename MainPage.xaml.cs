@@ -3,7 +3,7 @@ using System.Threading.Channels;
 using Browser = Android.Webkit.WebView;
 using Media = Android.Media;
 
-namespace AVATranscribe;
+namespace AVATranslate;
 
 public partial class MainPage : ContentPage
 {

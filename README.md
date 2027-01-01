@@ -1,14 +1,30 @@
-# AVATranscribe (آوا)
+# AVATranslate
 
-AVATranscribe turns spoken Persian into editable text on Android. Dictate a note from the microphone or open an existing recording. Speech recognition runs on the device using the bundled Persian TinyASR model, so you can transcribe in airplane mode without an account, API key, or first-run model download.
+AVATranslate is a .NET MAUI project for offline Persian–English voice translation on Android. The goal is to let two people take turns speaking, read the translation, and hear it in the other language.
 
-The app uses **C# and .NET MAUI** for its right-to-left interface, **Android audio APIs** for capture and decoding, and **WebAssembly** for speech recognition.
+**Current status:** This build transcribes Persian speech into editable Persian text. English speech recognition, translation, and spoken playback are still planned.
+
+## What works today
+
+The app builds on [AVATranscribe](https://github.com/MostafaJafari1/AvaTranscribe). It includes the Persian TinyASR model and runs speech recognition on the device without an account, API key, or first-run download.
 
 <p align="center">
-  <img src="docs/images/ava-transcribe.webp" width="320" alt="AVATranscribe on Android in light mode, showing the Persian speech waveform, recording controls, and an editable two-word transcript" />
+  <img src="docs/images/ava-transcribe.webp" width="320" alt="Persian dictation screen showing a waveform, recording controls, and a two-word transcript" />
+  <br />
+  <em>Current Persian transcription screen</em>
 </p>
 
-## Using Ava
+## Translation roadmap
+
+- [x] Capture Persian speech from the microphone or import a recording.
+- [x] Display and edit the transcript on the device.
+- [ ] Add the English TinyASR model and a control to switch speaking languages.
+- [ ] Integrate Google ML Kit for Persian-to-English and English-to-Persian text translation.
+- [ ] Show the original transcript and its translation together.
+- [ ] Add spoken playback using an available offline voice for the target language.
+- [ ] Verify both directions in airplane mode after the required language resources are installed.
+
+## Try Persian transcription
 
 Ava starts loading the model when the main screen opens. Loading the model does not activate the microphone.
 
@@ -27,21 +43,23 @@ Ava keeps the dictation draft and the latest imported transcript separately in l
 You will need the .NET 11 SDK, the .NET MAUI Android workload, a compatible Android SDK and JDK, and an Android device or emulator with an up-to-date Android System WebView.
 
 ```sh
-git clone https://github.com/MostafaJafari1/AvaTranscribe.git
-cd AvaTranscribe
-dotnet workload restore AVATranscribe.csproj
-dotnet build AVATranscribe.csproj -f net11.0-android -c Debug
+git clone https://github.com/MostafaJafari1/AVATranslate.git
+cd AVATranslate
+dotnet workload restore AVATranslate.csproj
+dotnet build AVATranslate.csproj -f net11.0-android -c Debug
 ```
 
-To run from Visual Studio, open [AVATranscribe.slnx](AVATranscribe.slnx), select an Android target, and press **F5**. To deploy from the command line with a device connected or an emulator running, use:
+To run from Visual Studio, open [AVATranslate.slnx](AVATranslate.slnx), select an Android target, and press **F5**. To deploy from the command line with a device connected or an emulator running, use:
 
 ```sh
-dotnet build AVATranscribe.csproj -f net11.0-android -c Debug -t:Run
+dotnet build AVATranslate.csproj -f net11.0-android -c Debug -t:Run
 ```
+
+The Android application ID is `com.mostafajafari.avatranslate`, so the translator has its own installation and local drafts.
 
 The first build may need internet access to restore dependencies. The installed app reads the recognition assets from its own package.
 
-## How transcription works
+## How the current speech recognizer works
 
 1. **Load the model early.** When the main page is visible and attached to its window, it schedules model initialization. If you tap Start while loading is in progress, the app waits for the same task. Switching apps keeps the model alive while the Android process survives.
 2. **Prepare the audio.** For live speech, Android's `AudioRecord` captures 16 kHz, 16-bit mono PCM. For imported files, Android's media codecs decode the audio, then Ava mixes the channels down to mono and resamples to 16 kHz.
@@ -50,7 +68,7 @@ The first build may need internet access to restore dependencies. The installed 
 
 ### Bundled assets
 
-The [project file](AVATranscribe.csproj) packages the following files from [Resources/Raw/Asr](Resources/Raw/Asr). Keep their names and order intact.
+The [project file](AVATranslate.csproj) packages the following files from [Resources/Raw/Asr](Resources/Raw/Asr). Keep their names and order intact.
 
 | Asset | Purpose |
 | --- | --- |

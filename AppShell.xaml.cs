@@ -1,4 +1,4 @@
-namespace AVATranscribe;
+namespace AVATranslate;
 
 public partial class AppShell : Shell
 {

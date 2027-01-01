@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 
-namespace AVATranscribe;
+namespace AVATranslate;
 
 public static class MauiProgram
 {

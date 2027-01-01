@@ -1,7 +1,7 @@
 ﻿using ObjCRuntime;
 using UIKit;
 
-namespace AVATranscribe;
+namespace AVATranslate;
 
 public class Program
 {

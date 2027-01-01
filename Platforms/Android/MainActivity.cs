@@ -7,7 +7,7 @@ using DocUri = Android.Net.Uri;
 [assembly: UsesPermission("android.permission.FOREGROUND_SERVICE")]
 [assembly: UsesPermission("android.permission.FOREGROUND_SERVICE_MICROPHONE")]
 [assembly: UsesPermission("android.permission.POST_NOTIFICATIONS")]
-namespace AVATranscribe;
+namespace AVATranslate;
 
 [Activity(Theme = "@style/Maui.SplashTheme", MainLauncher = true,
     LaunchMode = LaunchMode.SingleTop,
@@ -57,7 +57,7 @@ public class MainActivity : MauiAppCompatActivity
 public sealed class AvaMicService : Android.App.Service
 {
     const string ChannelId="ava.mic.v1";
-    const string StopAction="AVATranscribe.Ava.STOP";
+    const string StopAction="AVATranslate.Ava.STOP";
     static TaskCompletionSource<bool>? pendingStart;
     static Action? stopCapture;
     static Android.Content.Context App => Android.App.Application.Context;
