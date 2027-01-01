@@ -1,25 +1,21 @@
-using Android.Gms.Extensions;
-using Xamarin.Google.MLKit.NL.Translate;
-
 namespace AVATranslate;
 
 public partial class MainPage
 {
-    ITranslator? translator;
+    QuickMtEngine? translator;
     bool translating, modelAvailable;
     int translationRevision;
 
-    void OnRetry(object? sender, EventArgs e) => RequestTranslation();
+    void OnRetry(object? sender, EventArgs e) { Retry.IsVisible = false; RequestTranslation(); }
 
     // All state lives on the UI thread. One pump owns the client and coalesces
-    // partial transcripts while the model downloads or a translation is running.
+    // partial transcripts while the model loads or a translation is running.
     void RequestTranslation()
     {
         translationRevision++;
         English.Text = "";
         ShareEnglish.IsEnabled = CopyEnglish.IsEnabled = false;
-        if (Retry.IsVisible && !string.IsNullOrWhiteSpace(Note.Text))
-            Retry.IsVisible = false;
+        if (Retry.IsVisible && !modelAvailable) return;
         if (!translating) _ = TranslateLatestAsync();
     }
 
@@ -31,13 +27,8 @@ public partial class MainPage
         {
             if (!modelAvailable)
             {
-                TranslationStatus.Text = "آماده‌سازی مترجم… بار اول اینترنت لازم است.";
-                using var builder = new TranslatorOptions.Builder();
-                builder.SetSourceLanguage("fa");
-                builder.SetTargetLanguage("en");
-                using var options = builder.Build();
-                translator ??= Translation.GetClient(options);
-                await translator.DownloadModelIfNeeded().AsAsync();
+                TranslationStatus.Text = "آماده‌سازی مترجم آفلاین…";
+                translator = await Task.Run(QuickMtEngine.LoadAsync);
                 modelAvailable = true;
             }
 
@@ -58,10 +49,10 @@ public partial class MainPage
                 var results = new List<string>();
                 foreach (string part in SplitText(source))
                 {
-                    using var translated = await translator!.Translate(part).AsAsync<Java.Lang.String>();
+                    var translated = await Task.Run(() => translator!.Translate(part));
                     if (disposed) return;
                     if (revision != translationRevision) break;
-                    results.Add(translated.ToString());
+                    results.Add(translated);
                 }
                 if (revision != translationRevision) continue;
                 English.Text = string.Join("\n", results);
@@ -76,7 +67,7 @@ public partial class MainPage
             Report("translation", ex);
             TranslationStatus.Text = modelAvailable
                 ? "ترجمه انجام نشد. دوباره تلاش کن."
-                : "دانلود مدل انجام نشد. اتصال اینترنت را بررسی کن.";
+                : "مدل باز نشد. فضای خالی دستگاه را بررسی کن.";
             Retry.IsVisible = true;
         }
         finally
@@ -91,13 +82,16 @@ public partial class MainPage
         foreach (var line in source.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
             int start = 0;
-            while (line.Length - start > 450)
+            const int limit = 320;
+            while (line.Length - start > limit)
             {
-                int end = line.LastIndexOfAny(['.', '؟', '!', ' '], start + 449, 450) + 1;
-                if (end <= start) end = start + 450;
+                int end = line.LastIndexOfAny(['.', '؟', '!', '?', '؛'], start + limit - 1, limit) + 1;
+                if (end <= start) end = line.LastIndexOf(' ', start + limit - 1, limit) + 1;
+                if (end <= start) end = start + limit;
                 if (char.IsHighSurrogate(line[end - 1])) end--;
                 yield return line[start..end].Trim();
                 start = end;
+                while (start < line.Length && char.IsWhiteSpace(line[start])) start++;
             }
             if (start < line.Length) yield return line[start..];
         }
@@ -111,7 +105,6 @@ public partial class MainPage
 
     void CloseTranslator()
     {
-        translator?.Close();
         translator?.Dispose();
         translator = null;
     }

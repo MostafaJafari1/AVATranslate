@@ -6,8 +6,10 @@
     <RootNamespace>AVATranslate</RootNamespace>
     <AssemblyName>AVATranslate</AssemblyName>
     <ApplicationTitle>مترجم آوا</ApplicationTitle>
-    <ApplicationDisplayVersion>1.0.1</ApplicationDisplayVersion>
-    <ApplicationVersion>2</ApplicationVersion>
+    <ApplicationDisplayVersion>1.1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>3</ApplicationVersion>
+    <RuntimeIdentifier>android-arm64</RuntimeIdentifier>
+    <AndroidPackageFormats>apk</AndroidPackageFormats>
     <ApplicationId>com.mostafajafari.avatranslate</ApplicationId>
     <UseMaui>true</UseMaui>
     <SingleProject>true</SingleProject>
@@ -35,13 +37,11 @@
 	</ItemGroup>
 
 	<ItemGroup>
-        <PackageReference Include="Xamarin.Google.MLKit.Translate" Version="117.0.3.10" />
-        <PackageReference Include="Xamarin.AndroidX.Fragment.Ktx" Version="1.9.1" />
-        <PackageReference Include="Xamarin.AndroidX.Collection.Ktx" Version="1.7.0" />
 		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.0" />
 	</ItemGroup>
 
+  <Import Project="QuickMT/QuickMT.targets" />
   <Target Name="CopyPersianApk" AfterTargets="Publish" Condition="'$(TargetFramework)' == 'net11.0-android'">
     <ItemGroup>
       <_AvaApk Include="$(PublishDir)*-Signed.apk" />

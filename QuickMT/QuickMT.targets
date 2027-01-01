@@ -1,0 +1,23 @@
+<Project>
+  <PropertyGroup>
+    <QuickMtDir>$(MSBuildProjectDirectory)/obj/quickmt/</QuickMtDir>
+    <QuickMtSource>https://huggingface.co/value-productions/quickmt-fa-en-int8/resolve/742c3a6fafb2da2572c5fdfff9734b566d5b1e9b</QuickMtSource>
+  </PropertyGroup>
+  <ItemGroup>
+    <AndroidNativeLibrary Include="QuickMT/arm64-v8a/libavaquickmt.so" Abi="arm64-v8a" />
+    <_QuickFile Include="config.json" Hash="66EDC5D58CEB812A41B4B784497001F815C35400884F40984B19DE29E1BC3D69" />
+    <_QuickFile Include="model.bin" Hash="39ADD6775503E390E1CBA01983A5666D5D14B4B7DD2A662135FAE70B3D1F0C6D" />
+    <_QuickFile Include="source_vocabulary.json" Hash="FAEAA74BC84E3F5E131C12FB48A86CA732901D15B9F2AAB43A92D4ADD01AE980" />
+    <_QuickFile Include="src.spm.model" Hash="A0B876DCD23CCE26A8B2DD35F3DE1BEA3DADA039D27753498F5388960A97AA3F" />
+    <_QuickFile Include="target_vocabulary.json" Hash="2F71C8E837415D2FCCDF0DAE5BE59E340CC7B704F0735A6C3593391F8B71A8D1" />
+    <_QuickFile Include="tgt.spm.model" Hash="53931998683CF961EC8A9D3327DEB4021D5BC12BE2F2650758BB9A35DD828599" />
+    <MauiAsset Include="@(_QuickFile->'$(QuickMtDir)%(Identity)')" LogicalName="QuickMT/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <Target Name="PrepareQuickMt" BeforeTargets="PrepareForBuild" Condition="'$(DesignTimeBuild)' != 'true'">
+    <MakeDir Directories="$(QuickMtDir)" />
+    <DownloadFile SourceUrl="$(QuickMtSource)/%(_QuickFile.Identity)" DestinationFolder="$(QuickMtDir)"
+                  DestinationFileName="%(_QuickFile.Identity)" Retries="3"
+                  Condition="!Exists('$(QuickMtDir)%(_QuickFile.Identity)')" />
+    <VerifyFileHash File="$(QuickMtDir)%(_QuickFile.Identity)" Algorithm="SHA256" Hash="%(_QuickFile.Hash)" />
+  </Target>
+</Project>

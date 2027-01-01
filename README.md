@@ -6,7 +6,7 @@ A Persian-to-English translator for Android built with .NET MAUI. Speak Persian 
 
 ## First use
 
-1. Open **مترجم آوا** with an internet connection. Google ML Kit downloads its translation model if it is missing. If the download fails, reconnect and tap **تلاش دوباره**.
+1. Open **مترجم آوا**. Both models are bundled, so even the first launch works offline. Allow about 212 MB of extra free space for the translation files extracted on first use. If setup fails, free up space and tap **تلاش دوباره**.
 2. Type or paste a Persian sentence, or tap **شروع گفتار** and grant microphone access. The compact recording bar shows the waveform and elapsed time. Tap **توقف** to finish.
 3. Edit the Persian text to correct recognition errors. The English result refreshes automatically after a short pause. Copy either text or use **اشتراک** to share the English result through Android.
 4. After the translation model is ready, try a different sentence in airplane mode. The Persian speech model is already packaged with the app.
@@ -17,10 +17,26 @@ Only Persian-to-English translation is implemented. English dictation, reverse t
 
 - [MainPage.xaml](MainPage.xaml) lays out the recording bar, right-to-left source editor, left-to-right result and theme switch.
 - [MainPage.xaml.cs](MainPage.xaml.cs) captures 16 kHz mono PCM and streams it to the bundled [TinyASR](https://github.com/dkaraush/tinyasr) WebAssembly worker. The [Persian model](https://huggingface.co/TelegramMessenger/TinyASR) and [Silero VAD](https://github.com/snakers4/silero-vad) load from [Resources/Raw/Asr](Resources/Raw/Asr).
-- [MainPage.Translation.cs](MainPage.Translation.cs) uses [Google ML Kit on-device translation](https://developers.google.com/ml-kit/language/translation/android) through the Xamarin.Google.MLKit.Translate bindings. A single client handles model preparation and translation. A revision counter discards results for outdated text.
+- [MainPage.Translation.cs](MainPage.Translation.cs) waits for a pause in typing or dictation, splits long text at sentence boundaries where possible, and discards results for outdated text.
+- [QuickMtEngine.cs](QuickMT/QuickMtEngine.cs) extracts the bundled files into private, versioned storage outside Android backup. It calls [the C++ bridge](QuickMT/Native/bridge.cpp) on a worker thread. SentencePiece encodes Persian text, CTranslate2 runs the INT8 model with beam size 3, and a separate English tokenizer decodes the result.
 - [MainActivity.cs](Platforms/Android/MainActivity.cs) hosts the microphone foreground service. Recording starts only when requested and can continue while another app is open. Allow notifications to access the stop action.
 
 The Persian draft and theme are saved in local preferences. Sharing sends text to the app you select. Translation quality depends on the source text. Check names, numbers and important details before sharing.
+
+## QuickMT model and runtime
+
+This build replaces ML Kit with [QuickMT Persian → English](https://huggingface.co/quickmt/quickmt-fa-en), using the [INT8 conversion by value-productions](https://huggingface.co/value-productions/quickmt-fa-en-int8) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [third-party notices](Resources/Raw/QuickMtNotices.txt).
+
+The [build target](QuickMT/QuickMT.targets) downloads six files from a pinned Hugging Face revision into `obj/quickmt` and verifies their SHA-256 hashes before packaging. The weights live upstream. A clean build needs internet access. For offline builds, prepopulate that folder with the six exact files and restore the NuGet packages in advance. If a download was interrupted and verification fails, delete the affected file and rebuild.
+
+The repository includes [the arm64-v8a runtime](QuickMT/arm64-v8a/libavaquickmt.so). The Android NDK is only needed to rebuild this library. To reproduce it on Linux with NDK r28c, CMake, Ninja, Bash, curl and tar, set `ANDROID_NDK_HOME` to the NDK root and run from the project root:
+
+```sh
+work=$(mktemp -d)
+cp QuickMT/Native/* "$work/"
+(cd "$work" && bash deps.sh && bash build.sh)
+cp "$work/out/libavaquickmt.so" QuickMT/arm64-v8a/
+```
 
 ## Build for Android
 
@@ -45,7 +61,7 @@ The publish target also copies the signed package to **مترجم آوا.apk** i
 
 ## Device checks
 
-- On first launch, test the download with the network disabled, then reconnect and retry.
+- Launch in airplane mode, enter a Persian sentence, and verify that an English translation appears. Restart and try another sentence offline.
 - Type a sentence and immediately replace it with a different one. Only the latest translation should remain.
 - Clear the draft during translation and confirm that the result stays empty.
 - Dictate a sentence, stop from the notification, edit the transcript and copy the English result.

@@ -67,7 +67,7 @@
     <Grid Grid.Row="2" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
      <Label x:Name="TranslationStatus" VerticalOptions="Center" FontSize="12" TextColor="{AppThemeBinding Light=#265B56, Dark=#B3DCD7}"/>
      <Button Grid.Column="1" x:Name="Retry" Text="تلاش دوباره" Style="{StaticResource Chip}" Clicked="OnRetry" IsVisible="False"/>
-     <Label Grid.Row="1" Grid.ColumnSpan="2" Text="Powered by Google Translate" FontSize="11" FlowDirection="LeftToRight" TextColor="{AppThemeBinding Light=#265B56, Dark=#B3DCD7}"/>
+     <Label Grid.Row="1" Grid.ColumnSpan="2" Text="QuickMT   ·   FA → EN" FontSize="11" FlowDirection="LeftToRight" TextColor="{AppThemeBinding Light=#265B56, Dark=#B3DCD7}"/>
     </Grid>
    </Grid>
   </Border>
